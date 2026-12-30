@@ -10,7 +10,7 @@ const drawGraph = (() => {
     [[130, 107], [406, 107], [406, 281], [130, 281], [596, 194]],
     [[110, 194], [252, 103], [468, 103], [610, 194], [468, 285], [252, 285]]
   ];
-  const ink = '#294f56', line = '#557477', active = '#c34a18', paper = '#f6f9f6';
+  const ink = '#201e1c', line = '#4d4946', active = '#c52f20';
   const ns = 'http://www.w3.org/2000/svg';
   const add = ([x, y], [a, b], t = 1) => [x + a * t, y + b * t];
   const distance = ([x, y], [a, b]) => Math.hypot(x - a, y - b);
@@ -132,9 +132,9 @@ const drawGraph = (() => {
     const root = document.createElementNS(ns, 'svg');
     root.setAttribute('viewBox', '0 0 720 388');
     root.setAttribute('role', 'img');
-    root.setAttribute('font-family', "Consolas, 'Courier New', monospace");
+    // Keep an exported SVG readable without the page's stylesheet.
+    root.setAttribute('font-family', getComputedStyle(document.body).fontFamily);
     root.setAttribute('text-anchor', 'middle');
-    root.setAttribute('font-weight', 'bold');
     svg(root, 'title', {}, `自动机状态图。初态 ${machine.start}，当前状态 ${current}，终态 ${[...machine.accept].join('、') || '无'}。完整转移见转移表。`);
     const defs = svg(root, 'defs');
     for (const [id, fill] of [['edge', line], ['hot', active], ['start', ink]]) {
@@ -151,14 +151,14 @@ const drawGraph = (() => {
     edges.sort((a, b) => Number(a.highlight) - Number(b.highlight));
     for (const { d, highlight } of edges) {
       svg(root, 'path', {
-        d, fill: 'none', stroke: highlight ? active : line, 'stroke-width': highlight ? 3.5 : 2,
+        d, fill: 'none', stroke: highlight ? active : line, 'stroke-width': highlight ? 2.8 : 1.65,
         'marker-end': highlight ? 'url(#hot)' : 'url(#edge)'
       });
     }
     for (const { label: [x, y], symbols, highlight, width } of edges) {
-      svg(root, 'rect', { x: x - width / 2, y: y - 14, width, height: 28, rx: 8,
-        fill: highlight ? '#ffecd9' : paper, stroke: highlight ? '#efb08c' : '#cdded9' });
-      svg(root, 'text', { x, y: y + 6, 'font-size': 17, fill: highlight ? active : ink }, symbols.join(','));
+      svg(root, 'rect', { x: x - width / 2, y: y - 13, width, height: 26, fill: '#fff' });
+      svg(root, 'text', { x, y: y + 6, 'font-size': 19, 'font-weight': highlight ? 700 : 400,
+        fill: highlight ? active : ink }, symbols.join(','));
     }
 
     const [sx, sy] = points[0];
@@ -168,12 +168,21 @@ const drawGraph = (() => {
       const [x, y] = points[i];
       const isCurrent = current === s;
       const stroke = isCurrent ? active : ink;
-      if (isCurrent) svg(root, 'circle', { cx: x, cy: y, r: 39, fill: active, opacity: 0.12 });
-      svg(root, 'circle', { cx: x, cy: y, r: 32, fill: isCurrent ? active : '#ffffff', stroke, 'stroke-width': 2.5 });
+      svg(root, 'circle', { cx: x, cy: y, r: 32, fill: isCurrent ? active : '#fff', stroke, 'stroke-width': 2 });
       if (machine.accept.has(s)) {
         svg(root, 'circle', { cx: x, cy: y, r: 26.5, stroke: isCurrent ? '#fff' : ink, fill: 'none', 'stroke-width': 1.8 });
       }
-      svg(root, 'text', { x, y: y + 6, 'font-size': s.length > 3 ? 17 : 21, fill: isCurrent ? '#fff' : ink }, s);
+      // Only a single letter plus digits is typeset with a mathematical subscript.
+      const indexed = /^([a-zA-Z])(\d+)$/.exec(s);
+      const size = s.length > 3 ? 13 : s.length === 3 ? 17 : 23;
+      const label = svg(root, 'text', { x, y: y + (indexed ? 5 : size * .29),
+        'font-size': size, fill: isCurrent ? '#fff' : ink });
+      if (indexed) {
+        svg(label, 'tspan', {}, indexed[1]);
+        svg(label, 'tspan', { dy: 5, 'font-size': '70%' }, indexed[2]);
+      } else {
+        label.textContent = s;
+      }
     });
     return root;
   };

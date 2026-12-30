@@ -13,6 +13,16 @@ function element(tag, text, className) {
   return node;
 }
 
+// Preserve the identifier as text for copying, even when its index is lowered.
+function writeState(cell, state, prefix = '') {
+  const indexed = /^([a-zA-Z])(\d+)$/.exec(state);
+  if (indexed) {
+    cell.append(prefix, indexed[1], element('sub', indexed[2]));
+  } else {
+    cell.textContent = prefix + state;
+  }
+}
+
 function selectExample(index) {
   stop();
   selected = examples[index];
@@ -91,10 +101,11 @@ function switchView(minimal) {
   for (const state of machine.states) {
     const row = body.insertRow();
     const prefix = (state === machine.start ? '→' : '') + (machine.accept.has(state) ? '*' : '');
-    const header = element('th', prefix + state);
+    const header = element('th', '');
+    writeState(header, state, prefix);
     header.scope = 'row';
     row.append(header);
-    for (const target of machine.delta.get(state).values()) row.insertCell().textContent = target;
+    for (const target of machine.delta.get(state).values()) writeState(row.insertCell(), target);
   }
   $('table').replaceChildren(head, body);
   readInput();
@@ -124,7 +135,8 @@ function readInput() {
   }
   for (const [i, state] of trace.path.entries()) {
     if (i) path.append(element('span', trace.letters[i - 1], 'edge'));
-    const cell = element('button', state);
+    const cell = element('button', '');
+    writeState(cell, state);
     cell.setAttribute('aria-label', `跳至第 ${i} 步，状态 ${state}`);
     cell.onclick = () => seek(i);
     path.append(cell);

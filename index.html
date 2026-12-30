@@ -27,7 +27,11 @@
 
   <header>
     <div class="wrap bar">
-      <div class="brand"><img alt="" src="icon.svg" width="39" height="39">StateCanvas<span>自动机实验室</span></div>
+      <div class="brand">
+        <img alt="" src="icon.svg" width="40" height="36">
+        <span class="wordmark">StateCanvas</span>
+        <span class="subtitle">自动机实验室</span>
+      </div>
       <div class="tools">
         <button id="openEditor" class="outline"><svg><use href="#edit"/></svg>编辑定义</button>
         <button id="download" class="outline" aria-label="导出 SVG" title="导出当前状态图为 SVG"><svg><use href="#save"/></svg><span>导出 SVG</span></button>
@@ -51,7 +55,7 @@
     </div>
 
     <div class="workspace">
-      <section class="card diagram" aria-label="状态图与运行轨迹">
+      <section class="diagram" aria-label="状态图与运行轨迹">
         <div class="canvas">
           <div class="legend">
             <span><i class="live"></i>当前状态</span>
@@ -67,7 +71,7 @@
       </section>
 
       <aside>
-        <section class="card simulator">
+        <section class="simulator">
           <div class="row">
             <h2><label for="word">输入串</label></h2>
             <span id="verdict" role="status"></span>
@@ -85,13 +89,13 @@
           </div>
         </section>
 
-        <section class="card matrix">
+        <section class="matrix">
           <div class="row"><h2>状态转移表</h2><span class="key">→ 初态　* 终态</span></div>
           <table id="table" aria-label="状态转移表"></table>
         </section>
       </aside>
 
-      <details class="card explanation" id="explanation">
+      <details class="explanation" id="explanation">
         <summary>
           <svg><use href="#merge"/></svg>
           <h2>最小化过程</h2><span id="summary"></span>
